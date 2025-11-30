@@ -1,42 +1,144 @@
 <!DOCTYPE html>
-<html lang="es"><head>
-<meta http-equiv="content-type" content="text/html; charset=UTF-8">
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>HonestBites</title>
-  <style>
-    body {
-      margin: 0;
-      padding: 0;
-      font-family: 'Courier New', monospace;
-      background-color: #0f0f0f;
-      color: #00ffea;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      height: 100vh;
-      text-align: center;
-    }
-    img {
-      width: 550px;
-      margin-bottom: -105px;
-    }
-    h1 {
-      font-size: 2em;
-      text-shadow: 0 0 10px #00ffea;
-    }
-    p {
-      font-size: 1.2em;
-      max-width: 500px;
-      text-shadow: 0 0 10px #00ffea;
-    }
-  </style>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HonestBites</title>
+<style>
+  /* Reset */
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  /* Fondo y layout */
+  body {
+    font-family: 'Courier New', monospace;
+    background-color: #000;
+    color: #0f0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    text-align: center;
+    position: relative;
+  }
+
+  canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+  }
+
+  /* Logo interactivo */
+  img {
+    width: 550px;
+    margin-bottom: -105px;
+    transition: transform 0.3s ease, filter 0.3s ease;
+  }
+  img:hover {
+    transform: scale(1.3) rotate(10deg);
+    filter: drop-shadow(0 0 10px #0f0);
+  }
+
+  /* Título con glitch y parpadeo neón */
+  h1 {
+    font-size: 3em;
+    color: #00ffea;
+    text-shadow: 0 0 5px #00ffea, 0 0 10px #00ffea, 0 0 20px #00ffea;
+    position: relative;
+    animation: glitch 1s infinite, neonBlink 1.5s infinite alternate;
+  }
+
+  @keyframes glitch {
+    0% { text-shadow: 2px 0 #0a0, -2px 0 #0f0; }
+    20% { text-shadow: -2px 0 #0f0, 2px 0 #0a0; }
+    40% { text-shadow: 2px 0 #0a0, -2px 0 #0f0; }
+    60% { text-shadow: -2px 0 #0f0, 2px 0 #0a0; }
+    80% { text-shadow: 2px 0 #0a0, -2px 0 #0f0; }
+    100% { text-shadow: -2px 0 #0f0, 2px 0 #0a0; }
+  }
+
+  @keyframes neonBlink {
+    0%, 100% { text-shadow: 0 0 5px #0f0, 0 0 15px #0f0, 0 0 20px #0f0; }
+    50% { text-shadow: 0 0 10px #0f0, 0 0 20px #0f0, 0 0 30px #0f0; }
+  }
+
+  /* Párrafo con borde de neón animado */ 
+  p {
+    font-size: 1.2em;
+    max-width: 500px;
+    margin-top: 10px;
+    padding: 10px;
+    border: 2px solid #0f0;
+    text-shadow: 0 0 5px #0f0;
+    animation: borderGlow 2s infinite alternate;
+  }
+
+  @keyframes borderGlow {
+    0% { box-shadow: 0 0 5px #00ffea, 0 0 10px #00ffea; }
+    50% { box-shadow: 0 0 15px #0f0, 0 0 30px #0f0; }
+    100% { box-shadow: 0 0 5px #0f0, 0 0 10px #0f0; }
+  }
+</style>
 </head>
 <body>
-  <img src="logo.png" alt="Mi Logo">
-  <h1>Bienvenido a HonestBites</h1>
-  <p>DONDE LA VERDAD, BRILLA POR SU PRESENCIA</p>
+<canvas id="matrix"></canvas>
+<img src="logo.png" alt="Mi Logo">
+<h1>Bienvenido a HonestBites</h1>
+<p>DONDE LA VERDAD BRILLA POR SU PRESENCIA</p>
 
+<script>
+  const canvas = document.getElementById('matrix');
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
 
-</body></html>
+  const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ123456789@#$%^&*()*&^%";
+  const lettersArray = letters.split("");
+  const fontSizeBase = 16;
+  const columns = canvas.width / fontSizeBase;
+
+  // Cada drop tendrá un desplazamiento horizontal aleatorio
+  const drops = [];
+  const offsets = [];
+  for(let x = 0; x < columns; x++) {
+    drops[x] = 1;
+    offsets[x] = Math.random() * 10; // desplazamiento horizontal inicial
+  }
+
+  function drawMatrix() {
+    ctx.fillStyle = "rgba(0, 0, 0, 0.05)";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    for(let i = 0; i < drops.length; i++) {
+      const text = lettersArray[Math.floor(Math.random() * lettersArray.length)];
+
+      // Tamaño aleatorio para efecto 3D
+      const size = fontSizeBase + Math.random() * 10;
+      ctx.font = size + "px monospace";
+
+      // Brillo aleatorio
+      const brightness = Math.random() > 0.95 ? "#a0ffa0" : "#0f0";
+      ctx.fillStyle = brightness;
+
+      // Oscilación horizontal
+      const x = i * fontSizeBase + Math.sin(drops[i] / 5) * offsets[i] * 5;
+      ctx.fillText(text, x, drops[i] * fontSizeBase);
+
+      if(drops[i] * fontSizeBase > canvas.height && Math.random() > 0.975) drops[i] = 0;
+      drops[i]++;
+    }
+  }
+
+  setInterval(drawMatrix, 50);
+
+  window.addEventListener('resize', () => {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  });
+</script>
+</body>
+</html>
